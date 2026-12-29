@@ -745,6 +745,28 @@ test('GO counts down 3, 2, 1 on the board before the bee moves', () => {
   assert.equal(app.element('result-title').textContent, 'できたね！');
 });
 
+test('countdown overlay covers the board without the inset shorthand', () => {
+  const rule = html.match(/\.countdown \{[^}]*\}/);
+  assert.ok(rule, 'the countdown rule exists');
+  assert.doesNotMatch(rule[0], /inset\s*:/,
+    'inset is ignored by older browsers, which leaves the overlay below the board where the frame clips it');
+  assert.match(rule[0], /top: 0; right: 0; bottom: 0; left: 0;/,
+    'the overlay is stretched over the board with longhand offsets');
+});
+
+test('flex containers carry the -ms- fallback for Internet Explorer 10', () => {
+  assert.match(html, /X-UA-Compatible/);
+  assert.equal((html.match(/display: -ms-flexbox/g) || []).length,
+    (html.match(/display: flex/g) || []).length,
+    'every flex container also declares the IE10 -ms-flexbox form');
+  assert.equal((html.match(/-ms-flex: /g) || []).length,
+    (html.match(/(?<!-ms-)flex: /g) || []).length,
+    'every flex item sizing also declares the IE10 -ms-flex form');
+  const countdown = html.match(/\.countdown \{[^}]*\}/);
+  assert.match(countdown[0], /-ms-flex-align: center/);
+  assert.match(countdown[0], /-ms-flex-pack: center/);
+});
+
 test('there is no status message area', () => {
   assert.doesNotMatch(html, /id="status"/);
   assert.doesNotMatch(html, /やじるしを おしてね/);
