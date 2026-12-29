@@ -358,7 +358,7 @@ function makeApp({ startGame = true, random = seededRandom(12345) } = {}) {
     pendingTimers() { return timers.length; },
     focused() { return focused; }
   };
-  if (startGame) app.click('start');
+  if (startGame) app.click('start-easy');
   return app;
 }
 
@@ -408,26 +408,38 @@ test('UI explains the game to parents on every visit and requires starting befor
   assert.equal(app.element('intro').getAttribute('aria-modal'), 'true');
   assert.equal(app.element('game').getAttribute('aria-hidden'), 'true');
   assert.equal(app.focused(), app.element('intro-title'));
-  assert.equal(app.element('start').disabled, false);
-  assert.equal(app.element('start').textContent, 'スタート');
+  assert.equal(app.element('start-easy').disabled, false);
+  assert.equal(app.element('start-easy').textContent, 'かんたん');
+  assert.equal(app.element('start-hard').disabled, false);
+  assert.equal(app.element('start-hard').textContent, 'むずかしい');
   for (const id of ['forward', 'left', 'right', 'go', 'restart']) {
     assert.equal(app.element(id).disabled, true);
     app.click(id);
   }
   assert.equal(app.commandButtons().length, 0);
   assert.equal(app.pendingTimers(), 0);
-  app.click('start');
+  app.click('start-easy');
   assert.equal(app.element('intro').hidden, true);
   assert.equal(app.element('game').getAttribute('aria-hidden'), 'false');
+  assert.equal(app.element('game').getAttribute('data-difficulty'), 'easy');
   assert.equal(app.focused(), app.element('forward'));
   assert.equal(app.element('forward').disabled, false);
   assert.equal(app.element('go').disabled, true);
   app.add(['F']);
-  app.click('start');
+  app.click('start-easy');
   assert.equal(app.commandButtons().length, 1, 'starting again must not reset play');
   app.click('go'); app.finish(); app.click('next');
   assert.equal(app.element('intro').hidden, true, 'advancing must not show the introduction again');
   assert.equal(makeApp({ startGame: false }).element('intro').hidden, false, 'a fresh visit must show the introduction');
+});
+
+test('the hard button starts the game on the hard branch', () => {
+  const app = makeApp({ startGame: false });
+  app.click('start-hard');
+  assert.equal(app.element('intro').hidden, true);
+  assert.equal(app.element('game').getAttribute('aria-hidden'), 'false');
+  assert.equal(app.element('game').getAttribute('data-difficulty'), 'hard');
+  assert.equal(app.focused(), app.element('forward'));
 });
 
 test('UI starts at level 1, hides turns, edits commands, and enforces 12-command capacity', () => {

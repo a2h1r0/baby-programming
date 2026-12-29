@@ -38,7 +38,9 @@ svg { display: block; }
 .intro-tool { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; font-size: 13px; }
 .intro-tool svg { width: 24px; height: 24px; margin-right: 8px; }
 .intro-note { margin: 0 0 16px; color: #657969; font-size: 13px; line-height: 1.6; }
-.intro-start { width: 100%; border-radius: 18px; background: #3e7253; color: #fff; font-size: 20px; font-weight: bold; }
+.intro-difficulty { display: -ms-flexbox; display: flex; gap: 12px; }
+.intro-start { -ms-flex: 1; flex: 1; border-radius: 18px; background: #3e7253; color: #fff; font-size: 20px; font-weight: bold; }
+.intro-start.hard { background: #c96a2b; }
 .shell { max-width: 1060px; margin: 0 auto; padding: 24px; }
 .toolbar { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; -ms-flex-pack: end; justify-content: flex-end; min-height: 32px; margin: 0 0 24px; }
 .hint-button { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; background: #fff; border: 2px solid #dbe2d0; border-radius: 18px; padding: 8px 16px; margin-right: 16px; font-size: 16px; font-weight: bold; }
@@ -147,7 +149,10 @@ svg { display: block; }
       </div>
     </div>
     <p class="intro-note">最初は前進だけ。5レベルごとに回転や岩が加わります。お子さまのペースで一緒にお楽しみください。</p>
-    <button id="start" class="intro-start" disabled>スタート</button>
+    <div class="intro-difficulty">
+      <button id="start-easy" class="intro-start" disabled>かんたん</button>
+      <button id="start-hard" class="intro-start hard" disabled>むずかしい</button>
+    </div>
     <noscript><p>この遊びにはJavaScriptを有効にしたブラウザーが必要です。</p></noscript>
   </div>
 </div>
@@ -307,6 +312,7 @@ var BeeGame = (function () {
   function icon(name) { return '<svg viewBox="0 0 64 64" aria-hidden="true">' + icons[name] + '</svg>'; }
   var levelNumber = 1, currentLevel, commands = [], position, angle = 90;
   var started = false, running = false, won = false, failed = false, active = -1, completed = 0, timer = null;
+  var difficulty = "easy";
   var hint = false;
   var labels = { F: "すすむ", L: "ひだり", R: "みぎ" };
   var inputs = ["forward", "left", "right", "go", "restart", "hint"];
@@ -501,14 +507,22 @@ var BeeGame = (function () {
   byId("result-icon").innerHTML = beeArt;
   byId("intro-bee").innerHTML = beeArt;
   byId("intro-reset").innerHTML = icon("reset");
-  onClick("start", function () {
+  function startGame(selected) {
     if (started) { return; }
+    difficulty = selected;
     started = true; byId("intro").hidden = true;
-    byId("game").setAttribute("aria-hidden", "false"); document.body.className = "";
+    byId("game").setAttribute("aria-hidden", "false");
+    byId("game").setAttribute("data-difficulty", difficulty);
+    document.body.className = "";
     updateButtons(); byId("forward").focus();
-  });
+  }
+  onClick("start-easy", function () { startGame("easy"); });
+  onClick("start-hard", function () { startGame("hard"); });
   byId("intro").addEventListener("keydown", function (event) {
-    if (!started && event.keyCode === 9) { event.preventDefault(); byId("start").focus(); }
+    if (!started && event.keyCode === 9) {
+      event.preventDefault();
+      byId(event.target === byId("start-hard") ? "start-easy" : "start-hard").focus();
+    }
   }, false);
   onClick("forward", function () { add("F"); }); onClick("left", function () { add("L"); }); onClick("right", function () { add("R"); }); onClick("go", go);
   onClick("hint", function () {
@@ -538,7 +552,7 @@ var BeeGame = (function () {
   });
   loadLevel();
   document.body.className = "intro-open";
-  byId("start").disabled = false; byId("intro-title").focus();
+  byId("start-easy").disabled = false; byId("start-hard").disabled = false; byId("intro-title").focus();
 }());
 </script>
 </body>
